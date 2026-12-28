@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Chain8 - Detailed Design Document (Vertical)
 
+> Autonomous, Quantum-Safe, Multi-Asset Settlement Chain
+
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-chain8.dev-1a73e8.svg)](https://chain8.dev)
 

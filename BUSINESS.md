@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Chain8 - Business Requirements & Functionality
 
+> Autonomous, Quantum-Safe, Multi-Asset Settlement Chain
+
 > Target requirements, subject to the [rule profile](design/stablecoin-regulatory-design.md).
 
 > Audience: product owners, business analysts, and anyone evaluating what

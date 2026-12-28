@@ -5,9 +5,9 @@ SPDX-FileCopyrightText: Copyright Contributors to the Chain8
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Chain8 - the stablecoin settlement chain vertical
+# Chain8 - the multi-asset settlement chain vertical
 
-> Permissioned settlement for identified participants
+> Autonomous, Quantum-Safe, Multi-Asset Settlement Chain
 
 **Website: [chain8.dev](https://chain8.dev/)** - the chain, the stablecoin
 asset registry, and the regulatory surfaces.

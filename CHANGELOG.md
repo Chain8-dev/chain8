@@ -1,6 +1,6 @@
 # Changelog - chain8
 
-## 1.0.0 - the Chain8 vertical: the stablecoin settlement chain
+## 1.0.0 - the Chain8 vertical: the multi-asset settlement chain
 
 - **The chain8 vertical group** (`Chain8-dev`, domain `chain8.dev`): the
   Chain8 settlement chain, a multi-stablecoin settlement rail where any
