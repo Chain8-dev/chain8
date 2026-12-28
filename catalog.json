@@ -1,0 +1,30 @@
+[
+  {
+    "service_type": "chain8:node",
+    "binary": "chain8-node",
+    "database_env_vars": [
+      "CHAIN8_NODE_DATABASE_URL"
+    ]
+  },
+  {
+    "service_type": "chain8:issuer",
+    "binary": "chain8-issuer",
+    "database_env_vars": [
+      "CHAIN8_ISSUER_DATABASE_URL"
+    ]
+  },
+  {
+    "service_type": "chain8:reserve",
+    "binary": "chain8-reserve",
+    "database_env_vars": [
+      "CHAIN8_RESERVE_DATABASE_URL"
+    ]
+  },
+  {
+    "service_type": "chain8:regulatory",
+    "binary": "chain8-regulatory",
+    "database_env_vars": [
+      "CHAIN8_REGULATORY_DATABASE_URL"
+    ]
+  }
+]

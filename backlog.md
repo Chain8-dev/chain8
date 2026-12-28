@@ -1,0 +1,102 @@
+<!--
+SPDX-FileCopyrightText: Copyright Logically Magic Inc. <hello@logicallymagic.com>
+SPDX-FileCopyrightText: Copyright Hamid Jahanzad <Hamid@Jahanzad.com>
+SPDX-FileCopyrightText: Copyright Contributors to the Chain8
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# Chain8 - Vertical backlog
+
+Design references: [group design](DESIGN.md),
+[technical design](design/chain8-technical-design.md) and
+[regulatory design](design/stablecoin-regulatory-design.md).
+
+Chain8 owns the settlement rail. Registered stablecoins are asset rows, subject
+to verified issuer registration; the issuer is accountable for redemption.
+
+## CHAIN8-1 acceptance stories
+
+[Integrity](design/settlement-integrity.md) defines the accounting
+examples. Dependencies identify prerequisites for acceptance. All stories
+remain open until the owner supplies the stated evidence.
+
+| ID | Priority | Est | Owner and acceptance | Depends on | Source |
+|---|---|---|---|---|---|
+| CHAIN8-2 | P0 | M | Operator: document independent control of validator weight, upgrade approvals, balance visibility and signing provider; reject an unapproved deployment. | None | Integrity 1 |
+| CHAIN8-3 | P0 | L | Compliance: record applicable effective rules, issuer status, custody segregation, payment-provider scope and publication approval. Missing evidence keeps the asset in draft. | None | Integrity 1, regulatory design 1 |
+| CHAIN8-4 | P0 | M | SDK: publish canonical signed operation and event fixtures. Reject changed tenant, asset, sequence, version or body. | None | Integrity 2 |
+| CHAIN8-5 | P0 | L | Platform integration: verify enrollment, forced tenant isolation, Shield denials, signing outage refusal, atomic audit and duplicate-safe outbox delivery. | 2, 4 | Group design 4-5 |
+| CHAIN8-6 | P0 | L | Node: replay mixed assets from genesis; prove identical roots, conservation, admission, freeze, exact fees, overflow rejection and no yield. | 4 | Integrity 2, 6 |
+| CHAIN8-7 | P0 | L | Node: independently review consensus and test partitions, restart with locks, duplicate votes and epoch change. No conflicting certificates or finality without quorum. | 2, 5, 6 | Technical design 3 |
+| CHAIN8-8 | P0 | L | Reserve: test holiday closes, missing valuations, stale snapshots, independent breaches and recovery at the original pinned height. | 4, 6 | Integrity 3, 5 |
+| CHAIN8-9 | P0 | M | Issuer: verify Bank8 posting identity, business calendar, rail idempotency and lookup after lost responses. Disable unsupported currency routes. | 4 | Integrity 3-4 |
+| CHAIN8-10 | P0 | L | Issuer and Node: race two mints against limited backing, reuse a posting across assets and reconcile unminted funds. No duplicate or excess supply. | 5, 6, 8, 9 | Integrity 3, 6 |
+| CHAIN8-11 | P0 | L | Issuer and Node: recover a burn after worker failure, reconcile an unknown payout once, preserve the original deadline and release backing only after matched evidence. | 5, 6, 8, 9 | Integrity 4, 6 |
+| CHAIN8-12 | P0 | L | Regulatory: reproduce filings from pinned evidence, distinguish residency cohorts and validate the public copy in each required language against an approved field list. | 3, 8, 10, 11 | Integrity 5, regulatory design 4 |
+| CHAIN8-13 | P0 | L | Regulatory: exercise complaint, incident, change and policy clocks, fee notices, retention holds and insolvency handover with outstanding claims. | 3, 5, 11 | Regulatory design 2-4 |
+| CHAIN8-14 | P1 | L | Operations: benchmark finality percentiles at agreed load and validator topology, recover from quorum and Bus outages and compare every replayed root. | 7, 10, 11 | Group design 6-9 |
+| CHAIN8-15 | P1 | L | E2E: use browser and BFF only to admit holders, register another asset, mint, transfer, freeze, redeem and review a breach and filing. Verify tenant denial. | 7, 12, 13 | Group design 9 |
+
+### Contract acceptance evidence
+
+CHAIN8-9: [bank owner checks](chain8-issuer/DESIGN.md#bank8-owner-contract)
+must distinguish a clearing credit from a completed beneficiary payout.
+
+CHAIN8-8 through CHAIN8-13: `make test` exercises the
+[issuer](chain8-issuer/DESIGN.md), [reserve](chain8-reserve/DESIGN.md)
+and [regulatory](chain8-regulatory/DESIGN.md) domain rules. Independently
+verify provider responses, enrollment and recovery against the deployed owners.
+
+CHAIN8-4: `make test-sdk` verifies [signed payloads](chain8-sdk/DESIGN.md).
+CHAIN8-5: verify [journal isolation](chain8-sdk/DESIGN.md#2-runtime-architecture)
+and transaction rollback under a non-bypass database role.
+The transfer fixture must match the node's encoder byte for byte.
+
+### Node acceptance evidence
+
+CHAIN8-6 and CHAIN8-8 require [lifecycle checks](chain8-node/DESIGN.md#lifecycle-controls)
+for denial, open debt at closure and stale issuance after close.
+
+CHAIN8-7: `make test-node` checks the [certified history](chain8-node/DESIGN.md#certified-history)
+against partitions, duplicate identities, replay and membership rotation.
+The [vote journal](chain8-sdk/DESIGN.md#request-lifecycle---validator-vote-intent) must reject
+conflicting votes after a connection restart and retain the prior lock.
+Test [validator voting](chain8-node/DESIGN.md#validator-voting) against stale
+unlock proofs, insufficient weight, storage failure and signer interruption.
+
+CHAIN8-5: the service binaries, schemas and registration printers are present
+(`chain8-{node,issuer,reserve,regulatory}`); each exposes `/v1/health`, the
+enrolled scopes and policy sets, and the OpenAPI drift test. The remaining
+enrollment proof is a live `vertical init`/`enroll` run against a provisioned
+platform database.
+
+CHAIN8-14: no benchmark result is claimed; the operations surface (health,
+supply at height, state root, outbox count, journal summary) is implemented.
+
+CHAIN8-15: `chain8-e2e` now carries the Playwright operator suite, UI-only
+through the browser and BFF, and `chain8-admin` carries the staff console that
+surfaces the mint, redeem, claim, reserve and filing actions. The console is an
+SDUI rendering host: every service page is published by its owning service
+(`GET /v1/admin/ui/{page}`) and each service's `tests/admin_ui.rs` pins that
+every registered page resolves and every data endpoint it points at is served.
+
+CHAIN8-3: the asset registry, reserve classes and regulatory registry are now
+operator-provisioned, not only designed: the node admin surface registers an
+asset row and transitions its status, and each service applies its embedded
+deployment profile idempotently (`POST /v1/admin/assets/seed`,
+`POST /v1/admin/classes/seed`, `POST /v1/admin/registry/seed`). The Canadian
+profile (asset row, reserve classes, rule profile) lives in
+[`design/jurisdiction-ca.md`](design/jurisdiction-ca.md) as data; `make -C
+chain8-node build`, `make -C chain8-reserve build` and `make -C chain8-regulatory
+build` pass at zero warnings. Acceptance evidence still requires a live
+environment where the operator registers the asset and the registries.
+
+CHAIN8-6, CHAIN8-8, CHAIN8-10 and CHAIN8-11 use the
+[node execution contract](chain8-node/DESIGN.md) and `make -C chain8-node test`.
+Local execution tests do not establish consensus, custody or bank settlement.
+
+## Umbrella story
+
+| ID | Story | Est | Source |
+|---|---|---|---|
+| CHAIN8-1 | **Implement the chain8 vertical at its target state.** Land `chain8-node`, `chain8-issuer`, `chain8-reserve`, and `chain8-regulatory`, the `chain8-sdk` facade, and `chain8-e2e`, each with its `README.md`, `DESIGN.md`, and `BUSINESS.md` beside the code, at the design of record: a permissioned account-based deterministic state-machine chain (BFT finality, no reorg past finality, state root per height); the four protocol operation families with fail-closed validation (transfer, mint, redeem, admit/deny/freeze, close); a stablecoin asset registry with a per-asset redemption fee cap and no yield; admission bound to a KYC-verified legal entity and residency; the reserve ledger and the daily par test pinned at the day-close block height; a jurisdiction rule profile driving the filing, incident and significant-change notices, policies, complaint timers and retention horizon; no Ethereum, no EVM, no Solidity, no public base layer; post-quantum signatures with no classical fallback; the key boundary (no private key in any table, config, log, or artifact). The bank8 edges are one-way public API calls (fiat postings and the business date, fiat payouts on the domestic and cross-border schemes). No platform change is required: the timers and workflows reuse Sentin8:Cron and Sentin8:Flow. Owner decisions to record before the services land: the key boundary implementation (HSM/KMS), the confidentiality model (`chain8-technical-design.md` section 7), and the initial validator set. | L | `DESIGN.md` sections 1-8, `design/chain8-technical-design.md` sections 1-8, `design/stablecoin-regulatory-design.md` sections 1-6 |
