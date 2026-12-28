@@ -73,12 +73,39 @@ platform database.
 CHAIN8-14: no benchmark result is claimed; the operations surface (health,
 supply at height, state root, outbox count, journal summary) is implemented.
 
-CHAIN8-15: `chain8-e2e` now carries the Playwright operator suite, UI-only
-through the browser and BFF, and `chain8-admin` carries the staff console that
-surfaces the mint, redeem, claim, reserve and filing actions. The console is an
-SDUI rendering host: every service page is published by its owning service
-(`GET /v1/admin/ui/{page}`) and each service's `tests/admin_ui.rs` pins that
-every registered page resolves and every data endpoint it points at is served.
+CHAIN8-15: `chain8-e2e` carries the Playwright operator suite, UI-only through
+the browser and BFF, and `chain8-admin` carries the staff console that surfaces
+the asset registry, operation intake, mint, redeem, claim, reserve, regulatory
+and filing actions. The console is an SDUI rendering host: every service page is
+published by its owning service (`GET /v1/admin/ui/{page}`) and each service's
+`tests/admin_ui.rs` pins that every registered page resolves and every data
+endpoint it points at is served.
+
+The suite runs eight spec files covering the published surface:
+`tests/sdui_pages.spec.ts` walks all forty-two pages of the four services and
+fails on any renderer error state; `tests/node.spec.ts`, `tests/issuer.spec.ts`,
+`tests/reserve.spec.ts` and `tests/regulatory.spec.ts` drive the operator
+journeys through the console forms and row actions (asset register and status
+transitions, operation intake, mint and redemption intake, daily limit, claim
+dispatch/settle/unpaid, reserve-class seed, pinned close and par verdict,
+incident/change/complaint/policy/retention records, filing generate and submit,
+legal hold); `tests/refusals.spec.ts` proves the unauthenticated read, the
+CSRF-less mutation and the unknown-page error; `tests/tenancy.spec.ts` proves
+the cross-instance session refusal and the generic second-asset path;
+`tests/chain8_operator.spec.ts` proves the console bootstrap and the foreign
+tenant canary. Global setup provisions the tenant org/env, enables the four
+chain8 services, installs the console instance and creates the staff operator;
+the preflight guards (`assertNoBackdoor`, `assertSubtitles`) run before any
+test.
+
+Acceptance evidence now requires a live run against a tenant whose on-demand TLS
+leaf is issued: the suite typechecks (`npm run lint`), passes the guards
+(`npm run guards`) and collects 34 scenarios, and the journeys exposed a real
+console defect that is now fixed - the publish-policy `Policy kind` select
+published no options, so an operator could not publish a policy. The select now
+publishes the four documented kinds and
+`chain8-regulatory/tests/admin_ui.rs::every_select_field_publishes_options`
+pins that every select field carries options.
 
 CHAIN8-3: the asset registry, reserve classes and regulatory registry are now
 operator-provisioned, not only designed: the node admin surface registers an

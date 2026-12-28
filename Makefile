@@ -31,7 +31,7 @@ APPS := admin
 SPACE := $(empty) $(empty)
 COMMA := ,
 
-.PHONY: help build build-sdk build-services build-apps test test-sdk clean status enroll start stop $(addprefix test-,$(SERVICES))
+.PHONY: help build build-sdk build-services build-apps test test-sdk clean status enroll start stop e2e test-e2e $(addprefix test-,$(SERVICES))
 
 help: ## Show this help
 	@echo "chain8/ vertical group"
@@ -87,6 +87,15 @@ $(addprefix test-,$(SERVICES)): test-%:
 	@cd chain8-$* && { $(sqlx_env) $(stamp_env) $(CARGO) test; }
 
 test: test-sdk $(addprefix test-,$(SERVICES)) ## Test the SDK and every service
+
+e2e: ## Run the end-to-end suite (needs a booted fleet + SENTIN8_DOMAIN)
+        @test -d chain8-e2e || { \
+                echo "ERROR: chain8-e2e missing - clone the vertical repo" >&2; \
+                exit 1; \
+        }
+        @$(MAKE) --no-print-directory -C chain8-e2e test
+
+test-e2e: e2e ## Alias for e2e
 
 clean: ## Clean every child repo (target/, build artifacts)
 	@for d in $(SDK_DIR) $(patsubst %,chain8-%,$(SERVICES)); do \

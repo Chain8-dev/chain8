@@ -808,7 +808,12 @@ graph TD
   against the `chain8` database with the outbox relay.
 - **E2E** - `chain8-e2e/` carries the Playwright operator journeys, UI-only
   through the browser and the BFF proxy; no direct SQL and no direct backend
-  calls. The journey needs a running fleet and a provisioned tenant to execute.
+  calls. It walks every published page of the four services, drives the operator
+  journeys (asset registry and operation intake, mint and redemption intake,
+  claim reconciliation, reserve-class seed and par verdict, jurisdiction
+  registry, notices, complaints, policies, retention records and filings), and
+  proves the refusal and tenant boundaries. The run provisions its own tenant
+  and staff operator; it needs a running fleet and `SENTIN8_DOMAIN` to execute.
 - **Operator console** - `chain8-admin/` is the staff-only console app and an
   SDUI rendering host: each service publishes its admin pages
   (`GET /v1/admin/ui/{page}`) and admin data (`GET /v1/admin/{resource}`), the
