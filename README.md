@@ -61,6 +61,8 @@ operator controls the quorum, a conventional audited ledger is simpler.
 - `backlog.md` - open acceptance work owned by this vertical.
 - `chain8-admin/` - the operator console app: an SDUI rendering host over the
   admin pages each service publishes through its registration.
+- `chain8-site/` - the public website at [chain8.dev](https://chain8.dev/):
+  product, app and SDK pages plus the harvested reference and API reference.
 - `chain8-e2e/` - Playwright operator journeys over the BFF proxy.
 - Each child repository carries `README.md`, `DESIGN.md`, `BUSINESS.md`,
   `PRODUCT.md` and `SECURITY.md` beside the implementation.

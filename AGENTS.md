@@ -36,6 +36,7 @@
 | `chain8-regulatory/` | Per-asset regulatory surfaces: periodic reports, incident and significant-change notices, policies, complaints, records |
 | `chain8-sdk/` | Facade SDK workspace (`chain8::…` namespace) |
 | `chain8-admin/` | The operator console app: staff-only SDUI rendering host over the service-published admin pages |
+| `chain8-site/` | The public website at chain8.dev (Docusaurus on `@sentin8/site-engine`): product/app/SDK pages plus the harvested reference and API reference |
 | `chain8-e2e/` | Playwright suite: operator journeys over the BFF proxy |
 
 ## Build, run, and enroll
