@@ -110,12 +110,11 @@ the page walk. Additional journeys cover the node overview counters, the issuer
 verified-funding record, and the operator sign-out boundary (forty scenarios in
 nine spec files).
 
-Acceptance evidence now requires a live run against a tenant whose on-demand TLS
-leaf is issued: the suite typechecks (`npm run lint`), passes the guards
-(`npm run guards`) and collects 34 scenarios, and the journeys exposed a real
-console defect that is now fixed - the publish-policy `Policy kind` select
-published no options, so an operator could not publish a policy. The select now
-publishes the four documented kinds and
+The suite typechecks (`npm run lint`), passes the guards (`npm run guards`) and
+collects forty scenarios in nine spec files. The journeys exposed a real console
+defect that is now fixed - the publish-policy `Policy kind` select published no
+options, so an operator could not publish a policy. The select now publishes the
+four documented kinds and
 `chain8-regulatory/tests/admin_ui.rs::every_select_field_publishes_options`
 pins that every select field carries options.
 
