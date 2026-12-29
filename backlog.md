@@ -77,9 +77,12 @@ CHAIN8-15: `chain8-e2e` carries the Playwright operator suite, UI-only through
 the browser and BFF, and `chain8-admin` carries the staff console that surfaces
 the asset registry, operation intake, mint, redeem, claim, reserve, regulatory
 and filing actions. The console is an SDUI rendering host: every service page is
-published by its owning service (`GET /v1/admin/ui/{page}`) and each service's
+published by its owning service (`GET /v1/admin/ui/{*page}`) and each service's
 `tests/admin_ui.rs` pins that every registered page resolves and every data
-endpoint it points at is served.
+endpoint it points at is served. The admin UI route is a wildcard so the
+two-segment form pages the sidebar and page actions link to (`assets/new`,
+`mints/new`, `valuations/new`, `filings/new`) reach their handler; a
+single-segment capture matched only the list page and the form answered 404.
 
 The suite runs eight spec files covering the published surface:
 `tests/sdui_pages.spec.ts` walks all forty-two pages of the four services and
