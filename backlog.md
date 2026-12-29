@@ -119,6 +119,20 @@ publishes the four documented kinds and
 `chain8-regulatory/tests/admin_ui.rs::every_select_field_publishes_options`
 pins that every select field carries options.
 
+Live run (2026-12-29): all forty scenarios in the nine spec files passed against
+a freshly provisioned tenant (org/env, four enabled services, console instance,
+staff operator) on the booted platform. The journeys drove out and fixed
+several real defects along the way: the console had no `onGenerateRoute` so a
+hash route change threw a Flutter router error; the admin UI page route was a
+single-segment capture, so every two-segment form page (`assets/new`, `mints/new`,
+`filings/new`) answered 404; `node.assets` and `node.accounts` used a global id
+primary key, so the asset profile seed failed for every tenant after the first;
+malformed `day` / `period_start` / `period_end` values reached the SQL date bind
+and answered 500 instead of a 400 naming the field; the shared SDUI page host
+called `setState` after an awaited load without a `mounted` guard; and the
+console fixture navigated by assigning `location.hash`, which made Flutter push a
+second shell and rewrite the address bar.
+
 CHAIN8-3: the asset registry, reserve classes and regulatory registry are now
 operator-provisioned, not only designed: the node admin surface registers an
 asset row and transitions its status, and each service applies its embedded
