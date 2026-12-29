@@ -98,6 +98,15 @@ chain8 services, installs the console instance and creates the staff operator;
 the preflight guards (`assertNoBackdoor`, `assertSubtitles`) run before any
 test.
 
+The suite now also carries `chain8-e2e/DESIGN.md` and `BUSINESS.md` (the group
+documentation set) and an SDUI contract spec (`tests/sdui_contract.spec.ts`)
+that compares the console page manifest with each service's own published page
+definition - title equality, unknown-route 404 and page-level action targets
+resolving in the same service - so a page a service adds cannot silently escape
+the page walk. Additional journeys cover the node overview counters, the issuer
+verified-funding record, and the operator sign-out boundary (forty scenarios in
+nine spec files).
+
 Acceptance evidence now requires a live run against a tenant whose on-demand TLS
 leaf is issued: the suite typechecks (`npm run lint`), passes the guards
 (`npm run guards`) and collects 34 scenarios, and the journeys exposed a real
