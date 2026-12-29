@@ -89,11 +89,11 @@ $(addprefix test-,$(SERVICES)): test-%:
 test: test-sdk $(addprefix test-,$(SERVICES)) ## Test the SDK and every service
 
 e2e: ## Run the end-to-end suite (needs a booted fleet + SENTIN8_DOMAIN)
-        @test -d chain8-e2e || { \
-                echo "ERROR: chain8-e2e missing - clone the vertical repo" >&2; \
-                exit 1; \
-        }
-        @$(MAKE) --no-print-directory -C chain8-e2e test
+	@test -d chain8-e2e || { \
+		echo "ERROR: chain8-e2e missing - clone the vertical repo" >&2; \
+		exit 1; \
+	}
+	@$(MAKE) --no-print-directory -C chain8-e2e test
 
 test-e2e: e2e ## Alias for e2e
 
