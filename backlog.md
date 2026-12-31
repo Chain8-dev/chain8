@@ -160,10 +160,31 @@ valuation carry the backing basis; the regulatory close and breach count read
 it; the issuer claim carries the payout basis; the reference currency is a wider
 uppercase code and the denomination is per asset. The reserve and node profiles
 seed the type rows; the console asset form publishes the type and basis selects
-with declared options. `make test` passes across the SDK and the four services
-(unit, contract and openapi drift) at zero warnings, and `chain8-e2e` typechecks.
-Live acceptance still requires a re-enrolled tenant: the schema gained columns and
-a table, so init must re-run before the operator registers a typed asset.
+with declared options. The issuer claim read view carries the payout basis.
+
+Unit coverage pins the rule in each service: `chain8-node` (rule-name round trip
+and denomination bounds, an unknown basis or evidence refused, a long reference
+code accepted, the six seeded type rows with the stablecoin keeping its rule, a
+repeated type row refused, an asset row matching or departing from its type row,
+a `redemption = none` rule refusing a redeem, the redemption basis setting the
+gross, a quantity basis backing on supply times spot, the evidence reference
+consumed once, an out-of-range denomination refused at genesis); `chain8-reserve`
+(basis round trip and unknown-basis refusal, the required reserve on the declared
+basis, the seed type row); `chain8-regulatory` (breach on the declared basis,
+unknown-basis refusal); `chain8-issuer` (a claim projection accepting every
+declared basis, refusing an unknown one, bounding the fee and a wider reference
+code). `make test` passes across the SDK and the four services (unit, contract
+and openapi drift) at zero warnings.
+
+The console journeys add the type rule end to end: the node registers a
+commodity asset by choosing the type and its backing, redemption and
+mint-evidence selects and asserts the row carries the chosen rule; the reserve
+pins a `nav` close and proves the verdict breaches below supply times the pinned
+NAV and covers at it; the issuer refuses an undeclared payout basis and the read
+view returns the basis. A live run after re-enrolling the vertical (a fresh
+`chain8` database with the new table and columns) passed the full suite, and the
+console driver now scrolls an off-screen field, submit button and row action into
+view before typing or clicking.
 
 ## Umbrella story
 
