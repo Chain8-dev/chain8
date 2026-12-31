@@ -58,6 +58,9 @@ operator controls the quorum, a conventional audited ledger is simpler.
   regulatory mechanism, jurisdiction-agnostic.
 - `design/jurisdiction-ca.md` - one seeded jurisdiction profile (rule
   windows, reserve classes, language rule), as configuration.
+- `design/asset-types.md` - the asset-type classification: backing,
+  redemption, mint evidence and income per type; the stablecoin keeps its
+  current behaviour.
 - `backlog.md` - open acceptance work owned by this vertical.
 - `chain8-admin/` - the operator console app: an SDUI rendering host over the
   admin pages each service publishes through its registration.

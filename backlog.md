@@ -8,8 +8,9 @@ SPDX-License-Identifier: Apache-2.0
 # Chain8 - Vertical backlog
 
 Design references: [group design](DESIGN.md),
-[technical design](design/chain8-technical-design.md) and
-[regulatory design](design/stablecoin-regulatory-design.md).
+[technical design](design/chain8-technical-design.md),
+[regulatory design](design/stablecoin-regulatory-design.md) and the
+[asset-type classification](design/asset-types.md).
 
 Chain8 owns the settlement rail. Registered stablecoins are asset rows, subject
 to verified issuer registration; the issuer is accountable for redemption.
@@ -36,6 +37,7 @@ remain open until the owner supplies the stated evidence.
 | CHAIN8-13 | P0 | L | Regulatory: exercise complaint, incident, change and policy clocks, fee notices, retention holds and insolvency handover with outstanding claims. | 3, 5, 11 | Regulatory design 2-4 |
 | CHAIN8-14 | P1 | L | Operations: benchmark finality percentiles at agreed load and validator topology, recover from quorum and Bus outages and compare every replayed root. | 7, 10, 11 | Group design 6-9 |
 | CHAIN8-15 | P1 | L | E2E: use browser and BFF only to admit holders, register another asset, mint, transfer, freeze, redeem and review a breach and filing. Verify tenant denial. | 7, 12, 13 | Group design 9 |
+| CHAIN8-16 | P1 | L | Asset types: add the asset type to the asset rule row (backing basis, redemption basis, mint evidence, income class, decimals, reference-code width); the `stablecoin` type keeps its current behaviour. Thread the type basis through the node mint/redeem, the reserve close and valuation, and the regulatory breach count; generalise mint evidence and the redemption payout leg per type; seed the type rows. Design: [design/asset-types.md](design/asset-types.md) (research and classification), `DESIGN.md` section 8 invariants 1, 3, 4, 6, 11. | CHAIN8-1 | Asset types research |
 
 ### Contract acceptance evidence
 

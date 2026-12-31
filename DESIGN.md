@@ -54,16 +54,24 @@ infrastructure and no bank8 code.
   never moves custodial assets.
 - Public identity and app shells - **Sentin8:BFF**, **Sentin8:Dash**.
 
-**Every stablecoin is an asset record, not a code path.** An asset
-row carries its code, reference currency, par value, redemption fee cap,
-issuer authority key reference, reserve-asset eligibility set, and
-status. A second stablecoin - another reference currency, another
-issuer, another reserve basket, another jurisdiction - is a new
-`node.assets` row plus its reserve and regulatory configuration, with no
-release. The node, the reserve ledger,
+**Every asset is an asset record, not a code path.** An asset
+row carries its type, code, reference currency (and decimals), par value,
+redemption fee cap, issuer authority key reference, reserve-asset
+eligibility set, and status. A second stablecoin - another reference
+currency, another issuer, another reserve basket, another jurisdiction -
+is a new `node.assets` row plus its reserve and regulatory configuration,
+with no release. The node, the reserve ledger,
 and the regulatory surfaces are **per asset** (`asset_id` on every
 table that can differ between assets). No mechanism branches on a
 hardcoded asset code.
+
+The asset **type** is the asset-side half of the rule profile: it names
+the backing basis, the redemption basis, the mint evidence and the income
+class the mechanism reads from data - see
+[design/asset-types.md](design/asset-types.md). The **stablecoin** type
+(par backing, at-par redemption, fiat-posting mint evidence, no income)
+is the current implementation and keeps its behaviour unchanged; the
+other types in that classification are the target state, not yet built.
 
 The **asset issuer is a separate legal entity** per registered asset;
 the group is the technical boundary between the issuer, the chain, the
@@ -328,7 +336,7 @@ Complete table inventory with purpose and visibility:
 
 | Table | Purpose | RLS tier |
 |---|---|---|
-| `node.assets` | The stablecoin asset registry - one row per registered stablecoin: code, reference currency, par value, redemption fee cap, issuer authority key reference, reserve-asset eligibility set, status. Each asset is one row; a new stablecoin is another, with no release | env |
+| `node.assets` | The asset registry - one row per registered asset: type, code, reference currency (and decimals), par value, redemption fee cap, issuer authority key reference, reserve-asset eligibility set, status. Each asset is one row; a new stablecoin is another, with no release; a new asset type is a rule-profile row ([design/asset-types.md](design/asset-types.md)) | env |
 | `node.accounts` | Chain accounts: the account id, legal-entity holder reference, residency, admission state, status (`active`/`frozen`/`closed`) | env, holder-scoped for customer accounts |
 | `node.balances` | Latest committed amount per `(account, asset)` - the single source of balances for every registered asset | env |
 | `node.blocks` | Finalized blocks: height, parent hash, proposer, quorum certificate, timestamp, state root | env, append-only |
@@ -756,18 +764,28 @@ relay. No monetary decision depends on process memory alone.
 
 1. **Supply changes only by authority** - per asset, an authority-signed
    `mint` or a holder-signed `redeem`; nothing else creates or destroys
-   an asset.
+   an asset. A mint carries the settled evidence the asset's rule profile
+   requires: a fiat posting and reserve attestation for a stablecoin, a
+   subscription or custody attestation for another asset type
+   ([design/asset-types.md](design/asset-types.md)).
 2. **No private key in any table, config, log, or artifact** - key
    references only; no software-key fallback.
-3. **Par test at a pinned height, per asset** - supply at the day-close
-   height vs that asset's reserve market value at the same instant; no
+3. **Backing test at a pinned height, per asset** - supply at the
+   day-close height vs that asset's reserve market value at the same
+   instant, evaluated against the asset's backing basis (par for a
+   stablecoin, net asset value or spot value for another type); no
    netting across assets.
 4. **The fee cap is protocol-enforced** - a redemption fee above the
-   asset's cap is invalid at validation.
+   asset's cap is invalid at validation, and the redemption gross is the
+   asset's redemption basis (par for a stablecoin, net asset value or a
+   delivery for another type).
 5. **No minimum redemption** - a request for any positive amount is
    valid.
 6. **No holder yield** - the asset definition carries no rate; no
-   operation credits interest.
+   operation credits interest on a balance. An issuer's declared
+   distribution is permitted only for an asset type whose rule profile
+   declares the income class, and only on that declared schedule
+   ([design/asset-types.md](design/asset-types.md) §6).
 7. **Admitted, KYC'd accounts only** - no anonymous address; a frozen
    account's transfer legs fail.
 8. **Deterministic state root** - same ordered transactions, same root;
@@ -776,9 +794,11 @@ relay. No monetary decision depends on process memory alone.
 10. **Records retained for the jurisdiction's retention horizon after
     they stop demonstrating current compliance.** The horizon is a rule
     profile row, not a code constant.
-11. **Asset-agnostic mechanism** - every mechanism reads the asset row;
-    no branch on a hardcoded asset code. A new stablecoin is a new row,
-    not a code path.
+11. **Asset-agnostic mechanism** - every mechanism reads the asset row and
+    its rule profile; no branch on a hardcoded asset code. A new stablecoin
+    is a new row, not a code path; a new **asset type** is a rule-profile
+    row plus the mechanism branches on the type's declared basis
+    ([design/asset-types.md](design/asset-types.md)).
 
 Insecure defaults rejected: a deployment without a signing boundary,
 an empty validator set, a mint without an attestation reference, a

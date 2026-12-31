@@ -83,14 +83,15 @@ SPDX-License-Identifier: Apache-2.0
 
 ## 3. Business Capabilities
 
-### 3.1 The stablecoin asset registry
+### 3.1 The asset registry and its types
 
 | Capability | Business rule |
 |---|---|
-| Asset definition | Each registered stablecoin is an asset row: code, reference currency, par value, redemption fee cap, issuer authority key reference, reserve-asset eligibility set, status. The values are configuration; there is no rate or yield field. |
-| Add an asset | A new stablecoin is a new asset row plus its reserve and regulatory configuration. No release, no code branch on an asset code. |
+| Asset definition | Each registered asset is an asset row: type, code, reference currency (and decimals), par value, redemption fee cap, issuer authority key reference, reserve-asset eligibility set, status. The values are configuration; there is no rate or yield field. |
+| Asset type | The row's type sets the backing basis, redemption basis, mint evidence and income class the mechanism reads: the `stablecoin` type (par backing, at-par redemption, fiat-posting mint evidence, no income) is the current behaviour; other types follow [design/asset-types.md](design/asset-types.md). |
+| Add an asset | A new stablecoin is a new asset row plus its reserve and regulatory configuration. No release, no code branch on an asset code. A new asset type is a rule-profile row, not a release. |
 | Authority-only supply | Only that asset's issuer-authority-signed mint or a holder-signed redeem changes its supply. No other operation creates or destroys the asset. |
-| No yield | No operation pays interest or yield tied to holding an asset. A reward tied to a transaction is permitted; a reward tied to holding is not. The rule applies per asset. |
+| No yield | No operation pays interest or yield tied to holding an asset. A reward tied to a transaction is permitted; a reward tied to holding is not. The rule applies per asset. An issuer's declared distribution is permitted only for an asset type whose rule profile declares the income class ([design/asset-types.md](design/asset-types.md) §6). |
 | No misleading representation | The asset is not legal tender, a deposit, or insured under a public deposit insurance system; the product surfaces must not say otherwise. |
 
 ### 3.2 Admission and control

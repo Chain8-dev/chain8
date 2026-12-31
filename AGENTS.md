@@ -87,23 +87,29 @@
 
 ## Group invariants
 
-1. Supply changes only by an authority-signed `mint` (carrying a reserve
-   attestation reference and a fiat posting reference, for that asset) or a
-   holder-signed `redeem` (fee within the asset's cap, creating a redemption
-   claim). There is no other supply-changing operation.
+1. Supply changes only by an authority-signed `mint` (carrying the settled
+   evidence the asset's rule profile requires: a reserve attestation
+   reference and a fiat posting reference for a stablecoin, a subscription
+   or custody attestation for another asset type) or a holder-signed `redeem`
+   (fee within the asset's cap, creating a redemption claim). There is no
+   other supply-changing operation.
 2. **No private key in any table, config, log, or artifact.** Validator,
    issuer-authority, and account keys are resolved by reference from the key
    boundary (`chain8/DESIGN.md` §5); secret references only.
-3. The daily reserve test reads supply at the day-close block height and the
+3. The daily backing test reads supply at the day-close block height and the
    reserve market value at the same instant, **per asset**; the reserve must
-   equal or exceed the par value of that asset's outstanding supply, and no
+   equal or exceed the outstanding supply on the asset's backing basis (par
+   for a stablecoin, net asset value or spot value for another type), and no
    asset's surplus offsets another's shortfall.
-4. Redemption is at par, on request, with no minimum, within the asset's
-   rule window; a fee above the asset's own fee cap is invalid at protocol
-   validation.
+4. Redemption is on request, with no minimum, within the asset's rule
+   window, and the gross is the asset's redemption basis (par for a
+   stablecoin, net asset value or a delivery for another type); a fee above
+   the asset's own fee cap is invalid at protocol validation.
 5. No yield or interest tied to holding any asset exists in any protocol
    operation or product configuration; transaction-tied rewards are not
-   holder rewards.
+   holder rewards. An issuer's declared distribution is permitted only for
+   an asset type whose rule profile declares the income class, and only on
+   that declared schedule (`chain8/design/asset-types.md` §6).
 6. Every account maps one-to-one to a KYC'd legal entity with its residency
    recorded. Only admitted accounts hold or receive any asset; a frozen
    account's transfer legs are invalid at execution.
@@ -116,15 +122,19 @@
    boundary. Signatures are post-quantum (ML-DSA-65) with no classical
    fallback.
 10. **Asset-generic mechanism**: every operation names an `asset_id` and
-    validation reads the `node.assets` row; no mechanism branches on a
-    hardcoded asset code. A new stablecoin is an asset registry row plus
-    its reserve and regulatory configuration, not a release.
+    validation reads the `node.assets` row and its rule profile; no
+    mechanism branches on a hardcoded asset code. A new stablecoin is an
+    asset registry row plus its reserve and regulatory configuration, not a
+    release; a new **asset type** is a rule-profile row plus the mechanism
+    branching on the type's declared basis (`chain8/design/asset-types.md`).
 
 ## Documentation map
 
 - Group level: `README.md` (overview), `DESIGN.md` (vertical design),
   `BUSINESS.md` (business rollup), `CHANGELOG.md`, `VERSION`.
-- Design corpus: `chain8/design/` (per-mechanism technical designs; `jurisdiction-ca.md` is one seeded jurisdiction profile).
+- Design corpus: `chain8/design/` (per-mechanism technical designs;
+  `jurisdiction-ca.md` is one seeded jurisdiction profile; `asset-types.md`
+  is the asset-type classification).
 - Per repo: `README.md` + `DESIGN.md` + `BUSINESS.md` (+ `PRODUCT.md`,
   `SECURITY.md` where carried), per `documents.md`.
 

@@ -34,7 +34,9 @@ Every mechanism in this design reads one row per asset:
 
 | Field | Meaning |
 |---|---|
-| `code` / `reference_currency` / `par_value` | The asset's identity and par (configuration) |
+| `type` | The asset type: the backing basis, redemption basis, mint evidence and income class the mechanism reads ([asset-types.md](asset-types.md)). `stablecoin` is the current type |
+| `code` / `reference_currency` / `decimals` | The asset's identity and denomination (configuration) |
+| `par_value` | The per-unit value on the type's backing basis (par for a stablecoin, net asset value for a fund) |
 | `fee_cap` | The redemption fee ceiling the protocol enforces for this asset (configuration) |
 | `issuer_authority` | The key reference that may `mint` and sign control operations |
 | `reserve_eligibility` | The eligible-asset set for that asset's reserve |
@@ -43,7 +45,9 @@ Every mechanism in this design reads one row per asset:
 
 A future stablecoin is another row: its own reference currency, its own
 reserve account, its own regulator and return templates, its own
-authority. No branch in the node, the issuer, the reserve, or the
+authority. A different **asset type** is the same row with a different type
+rule - the backing basis, redemption basis and mint evidence change, the
+mechanism does not ([asset-types.md](asset-types.md)). No branch in the node, the issuer, the reserve, or the
 regulatory service tests for a hardcoded asset code.
 
 ## 2. The issuer (`chain8-issuer`)
@@ -91,10 +95,12 @@ reserve assets are segregated and bankruptcy remote, not part of the
 issuer's or the custodian's estate. **Different stablecoins are held in
 separate reserve accounts.**
 
-**The daily par test.** At the end of each day, **per asset**, the
+**The daily backing test.** At the end of each day, **per asset**, the
 reserve market value (read from that asset's custodian attestation) must
-be **equal to or greater than** the par value of that asset's
-outstanding supply. The supply is read at the **day-close block
+be **equal to or greater than** the backing requirement of that asset's
+outstanding supply - `supply * par + reserved` for a stablecoin, the
+type's per-unit value times supply for a net-asset-value or spot-backed
+type ([asset-types.md](asset-types.md) §3.1). The supply is read at the **day-close block
 height**, never at "now", and the reserve value is taken at the same
 instant. The check records the height it used; a breach emits
 `chain8:reserve:par:breached` for that asset and blocks that asset's
