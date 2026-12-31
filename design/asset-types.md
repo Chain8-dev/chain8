@@ -165,10 +165,12 @@ issuer claim/payout). A stablecoin today is `decimals = 0` against a
 
 ## 5. Mapping to the current corpus
 
-The type is a new field on the asset rule row (`node.assets` and
-`node.rules`) that the rule profile resolves. The stablecoin type is the
-default so the current seed profile (`CAD8`, `par = 1`, `CAD`) is
-unchanged in behaviour:
+The **type** is a rule-profile row (`node.asset_types`, keyed per environment
+by the type name) carrying the resolved backing basis, redemption basis, mint
+evidence, income class and denomination; `node.assets` carries the resolved
+values on the asset row itself so a protocol decision reads one row and never
+joins. The stablecoin type is the default so the current seed profile (`CAD8`,
+`par = 1`, `CAD`) is unchanged in behaviour:
 
 | Current field / constant | Becomes |
 |---|---|
@@ -217,19 +219,23 @@ The design is settled before code:
 
 1. **Amend the invariants** in `AGENTS.md` (1, 3, 4, 6, 10),
    `DESIGN.md` §8, `BUSINESS.md` §3.1/§3.3 - they are the contract.
-2. **Add the type rule** to `node.assets` and the asset rule row
-   (`type`, `backing_basis`, `decimals`, wider reference code) in the four
-   service `init.sql` schemas; re-run init (greenfield, no migration code).
-3. **Thread the basis through the four arithmetic sites** - node `Mint`
-   and `Redeem`, reserve `Close::new` and the valuation path, regulatory
-   `Filing::generate` - and `par` becomes the per-unit value of the type's
-   basis.
-4. **Generalise mint evidence and the redemption payout leg** per type.
-5. **Add the type's per-asset seed rows** (`node`, `reserve`, `regulatory`
-   seed profiles) and a return-template field set where the type adds a
-   metric.
+2. **Add the type rule row** (`node.asset_types`; the resolved `backing_basis`,
+   `redemption_basis`, `mint_evidence`, `income_allowed`, `decimals` on
+   `node.assets`, plus `reserve.asset_types` and the claim `payout_basis`) in
+   the service `init.sql` schemas; re-run init (greenfield, no migration code).
+   Widen the reference code from `CHAR(3)` to an uppercase `TEXT` code.
+3. **Thread the declared basis through the four arithmetic sites** - node
+   `Mint` and `Redeem`, reserve `Close::new` and the valuation path,
+   regulatory `Filing::generate` - and `par` becomes the per-unit value of the
+   type's basis.
+4. **Generalise mint evidence and the redemption payout leg** per type: the
+   evidence reference is keyed by the evidence kind, and a rule with
+   `redemption = none` refuses a redeem.
+5. **Seed the type rows** in the node and reserve deployment profiles, and make
+   an asset row's rule match its type row.
 
-The `stablecoin` type is the only one implemented today; the other types
-are specified here and become available as their rule rows and the
-type-aware branches land. Until then every registered asset is validated
-with the stablecoin semantics.
+The `stablecoin` type is the current behaviour and keeps it: the other types are
+seeded as rule rows and resolved on the asset row, while the type-specific
+payout machinery (an in-kind delivery, a maturity window) remains a later
+step. A new stablecoin is another `node.assets` row against the stablecoin
+type - no release, no schema change.

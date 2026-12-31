@@ -149,6 +149,22 @@ CHAIN8-6, CHAIN8-8, CHAIN8-10 and CHAIN8-11 use the
 [node execution contract](chain8-node/DESIGN.md) and `make -C chain8-node test`.
 Local execution tests do not establish consensus, custody or bank settlement.
 
+CHAIN8-16: the asset type is now a rule row the mechanism reads. `node.asset_types`
+holds the six classified types (backing basis, redemption basis, mint evidence,
+income class and denomination), the deployment profile seeds them, and an asset
+row's rule must match its type's row. The node `Rules` carries the resolved backing
+basis, redemption basis, mint evidence, income allowance and denomination; the
+mint evidence reference is keyed on the evidence rather than a fixed bank ledger;
+a rule with `redemption = none` refuses a redeem; the reserve pinned close and
+valuation carry the backing basis; the regulatory close and breach count read
+it; the issuer claim carries the payout basis; the reference currency is a wider
+uppercase code and the denomination is per asset. The reserve and node profiles
+seed the type rows; the console asset form publishes the type and basis selects
+with declared options. `make test` passes across the SDK and the four services
+(unit, contract and openapi drift) at zero warnings, and `chain8-e2e` typechecks.
+Live acceptance still requires a re-enrolled tenant: the schema gained columns and
+a table, so init must re-run before the operator registers a typed asset.
+
 ## Umbrella story
 
 | ID | Story | Est | Source |
